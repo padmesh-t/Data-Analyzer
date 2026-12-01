@@ -243,7 +243,8 @@ class LLMService:
             resp = client.post("/chat/completions", json=payload, headers=headers)
             resp.raise_for_status()
             data = resp.json()
-            return data["choices"][0]["message"]["content"].strip()
+            msg_content = data["choices"][0]["message"].get("content")
+            return msg_content.strip() if msg_content else None
         except Exception as e:
             logger.warning(f"LLM provider '{config.provider}' ({config.model}) execution failed: {e}")
             cache_key = f"{config.provider}:{config.base_url}"
@@ -406,7 +407,11 @@ DATABASE CONTEXT AND SCHEMA:
 8. DIALECT COMPLIANCE:
 {dialect_rules}
 
-9. OUTPUT FORMAT:
+10. SENSITIVE CREDENTIAL & PRIVACY POLICY (STRICT):
+   - You must NEVER select, retrieve, filter, or query sensitive authentication columns (such as password, password_hash, passwd, secret, api_key, private_key, auth_token, access_token, refresh_token, pin, cvv, ssn).
+   - If the user's question asks for passwords, credentials, or secrets, DO NOT generate SQL targeting these protected columns.
+
+11. OUTPUT FORMAT:
    - Provide ONLY the single executable {dialect} query enclosed strictly inside a ```sql ... ``` block."""
 
     def _fixup_sql(self, raw: str, dialect: str = "") -> str:
