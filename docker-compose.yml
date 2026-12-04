@@ -84,15 +84,14 @@ services:
       MCP_ENABLED: "true"
       USE_MCP_TOOLS: "true"
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-    volumes:
-      - ./backend:/app
+      PORT: "8090"
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
     command: >
-      sh -c "python seed.py && uvicorn app.main:app --host 0.0.0.0 --port 8090"
+      sh -c "node dist/seed.js && node dist/server.js"
 
   ollama:
     image: ollama/ollama:0.5.12

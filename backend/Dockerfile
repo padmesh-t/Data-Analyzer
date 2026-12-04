@@ -1,15 +1,17 @@
-FROM python:3.11-slim
+FROM node:24-slim
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY package.json package-lock.json* ./
+RUN npm ci || npm install
 
-COPY . .
+COPY tsconfig.json ./
+COPY src ./src
+RUN npm run build && npm prune --omit=dev
 
 RUN useradd --create-home appuser
 USER appuser
 
 EXPOSE 8090
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8090"]
+CMD ["node", "dist/server.js"]
